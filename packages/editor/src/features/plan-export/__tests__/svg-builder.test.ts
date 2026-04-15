@@ -77,3 +77,28 @@ describe('buildPlanSvg', () => {
     expect(svg).not.toMatch(/<g id="dimensions"/)
   })
 })
+
+describe('buildPlanSvg - snapshot', () => {
+  it('renders a reference office layout', () => {
+    const primitives: PlanPrimitive[] = [
+      { type: 'wall', x1: 0, y1: 0, x2: 8, y2: 0, thickness: 0.15 },
+      { type: 'wall', x1: 8, y1: 0, x2: 8, y2: 5, thickness: 0.15 },
+      { type: 'wall', x1: 8, y1: 5, x2: 0, y2: 5, thickness: 0.15 },
+      { type: 'wall', x1: 0, y1: 5, x2: 0, y2: 0, thickness: 0.15 },
+      { type: 'door', x: 4, y: 0, width: 0.9, rotation: 0, swing: 'left' },
+      { type: 'window', x: 8, y: 2.5, width: 1.2, rotation: Math.PI / 2 },
+      { type: 'item', x: 2, y: 2, w: 1.4, d: 0.7, rotation: 0, label: 'Desk-1', category: 'desk' },
+      { type: 'item', x: 2, y: 3, w: 0.5, d: 0.5, rotation: 0, label: 'Chair', category: 'chair' },
+    ]
+    const opts: SvgOptions = {
+      paperSize: 'A3',
+      orientation: 'landscape',
+      showDimensions: true,
+      title: 'サンプルオフィス',
+      levelName: '1F',
+      date: '2026-04-15',
+    }
+    const svg = buildPlanSvg(primitives, opts)
+    expect(svg).toMatchSnapshot()
+  })
+})
