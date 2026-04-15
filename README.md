@@ -408,6 +408,19 @@ npm publish --workspace=@pascal-app/viewer --access public
 
 ---
 
+## Plan Export
+
+配置した壁・家具を真上からの平面図として SVG 画面表示および A3 横 PDF 出力できる。
+
+1. エディタ右上ツールバーの **平面図** ボタン(`mdi:floor-plan` アイコン)をクリック
+2. モーダル内で **PDF をエクスポート** を押すと A3 横サイズの PDF が DL される(日本語ラベル対応)
+3. **SVG をダウンロード** で生の SVG を保存することも可能
+
+設計: [`docs/superpowers/specs/2026-04-15-pascal-plan-export-design.md`](docs/superpowers/specs/2026-04-15-pascal-plan-export-design.md)
+実装計画: [`docs/superpowers/plans/2026-04-15-pascal-plan-export.md`](docs/superpowers/plans/2026-04-15-pascal-plan-export.md)
+
+---
+
 ## Contributors
 
 <a href="https://github.com/Aymericr"><img src="https://avatars.githubusercontent.com/u/4444492?v=4" width="60" height="60" alt="Aymeric Rabot" style="border-radius:50%"></a>
