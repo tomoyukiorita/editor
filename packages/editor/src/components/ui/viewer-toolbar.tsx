@@ -4,6 +4,7 @@ import { Icon as IconifyIcon } from '@iconify/react'
 import { useViewer } from '@pascal-app/viewer'
 import { ChevronsLeft, ChevronsRight, Columns2, Eye, Footprints, Moon, Sun } from 'lucide-react'
 import { useCallback } from 'react'
+import { PlanViewToggle } from '../../features/plan-export/PlanViewToggle'
 import { cn } from '../../lib/utils'
 import useEditor from '../../store/use-editor'
 import type { ViewMode } from '../../store/use-editor'
@@ -336,6 +337,7 @@ export function ViewerToolbarRight() {
       <CameraModeToggle />
       <div className="my-1.5 w-px bg-border/50" />
       <WalkthroughButton />
+      <PlanViewToggle />
       <PreviewButton />
     </div>
   )
