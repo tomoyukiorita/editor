@@ -1,4 +1,4 @@
-import { DEFAULT_WALL_THICKNESS } from '@pascal-app/core'
+import { DEFAULT_WALL_THICKNESS, getScaledDimensions } from '@pascal-app/core'
 import type { PlanLevel, PlanPrimitive } from './types'
 
 /**
@@ -18,6 +18,19 @@ export function projectLevelToPlan(level: PlanLevel): PlanPrimitive[] {
       x2: w.end[0],
       y2: w.end[1],
       thickness: w.thickness ?? DEFAULT_WALL_THICKNESS,
+    })
+  }
+  for (const it of level.items) {
+    const [w, , d] = getScaledDimensions(it)
+    out.push({
+      type: 'item',
+      x: it.position[0],
+      y: it.position[2],
+      w,
+      d,
+      rotation: it.rotation[1],
+      label: it.asset.name,
+      category: it.asset.category,
     })
   }
   return out
