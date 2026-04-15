@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import type { ItemNode, LevelNode, WallNode } from '@pascal-app/core'
+import type { DoorNode, ItemNode, LevelNode, WallNode, WindowNode } from '@pascal-app/core'
 import { projectLevelToPlan } from '../projection'
 import type { PlanLevel } from '../types'
 
@@ -96,5 +96,67 @@ describe('projectLevelToPlan - items', () => {
     }
     const [p] = projectLevelToPlan(level)
     expect(p).toMatchObject({ type: 'item', w: 1.0, d: 1.5, rotation: 0, label: 'Chair', category: 'chair' })
+  })
+})
+
+function doorOn(wallId: string, localX: number, width: number, hingesSide: 'left' | 'right' = 'left'): DoorNode {
+  return {
+    id: 'door_x', type: 'door', parentId: wallId, children: [],
+    position: [localX, 1.05, 0], rotation: [0, 0, 0],
+    width, height: 2.1, wallId, hingesSide, swingDirection: 'inward',
+    frameThickness: 0.05, frameDepth: 0.07, threshold: true, thresholdHeight: 0.02,
+    segments: [], handle: true, handleHeight: 1.05, handleSide: 'right',
+    contentPadding: [0.04, 0.04], doorCloser: false, panicBar: false, panicBarHeight: 1.0,
+  } as unknown as DoorNode
+}
+
+function windowOn(wallId: string, localX: number, width: number): WindowNode {
+  return {
+    id: 'window_x', type: 'window', parentId: wallId, children: [],
+    position: [localX, 1.0, 0], rotation: [0, 0, 0],
+    width, height: 1.5, wallId,
+    frameThickness: 0.05, frameDepth: 0.07,
+    columnRatios: [1], rowRatios: [1],
+    columnDividerThickness: 0.03, rowDividerThickness: 0.03,
+    sill: true, sillDepth: 0.08, sillThickness: 0.03,
+  } as unknown as WindowNode
+}
+
+describe('projectLevelToPlan - doors/windows', () => {
+  it('projects a door on a horizontal wall using wall-local X', () => {
+    const w = wall([0, 0], [5, 0], 0.15)
+    w.id = 'wall_h' as any
+    const level: PlanLevel = {
+      node: { id: 'level_1', type: 'level', level: 1, children: [] } as unknown as LevelNode,
+      name: 'L1', walls: [w], items: [], windows: [],
+      doors: [doorOn('wall_h', 2, 0.9, 'left')],
+    }
+    expect(projectLevelToPlan(level)).toEqual([
+      { type: 'wall', x1: 0, y1: 0, x2: 5, y2: 0, thickness: 0.15 },
+      { type: 'door', x: 2, y: 0, width: 0.9, rotation: 0, swing: 'left' },
+    ])
+  })
+
+  it('projects a window on a vertical wall (rotation = π/2)', () => {
+    const w = wall([3, 0], [3, 4], 0.15)
+    w.id = 'wall_v' as any
+    const level: PlanLevel = {
+      node: { id: 'level_1', type: 'level', level: 1, children: [] } as unknown as LevelNode,
+      name: 'L1', walls: [w], items: [], doors: [],
+      windows: [windowOn('wall_v', 2, 1.2)],
+    }
+    const [, win] = projectLevelToPlan(level)
+    expect(win).toMatchObject({ type: 'window', width: 1.2, rotation: Math.PI / 2 })
+    expect(win).toMatchObject({ x: 3, y: 2 })
+  })
+
+  it('skips doors/windows without a resolvable wallId', () => {
+    const level: PlanLevel = {
+      node: { id: 'level_1', type: 'level', level: 1, children: [] } as unknown as LevelNode,
+      name: 'L1', walls: [], items: [],
+      doors: [doorOn('missing', 1, 0.9)],
+      windows: [windowOn('missing', 1, 1.2)],
+    }
+    expect(projectLevelToPlan(level)).toEqual([])
   })
 })
