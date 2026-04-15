@@ -14,7 +14,7 @@ import { useMemo } from 'react'
 import { exportPlanPdf } from './pdf-exporter'
 import { PlanViewCanvas } from './PlanViewCanvas'
 import { projectLevelToPlan } from './projection'
-import { buildPlanSvg } from './svg-builder'
+import { buildPlanSvg, computeBBox, computeScale } from './svg-builder'
 import type { PlanLevel, SvgOptions } from './types'
 
 function buildPlanLevel(
@@ -73,9 +73,15 @@ export function PlanViewModal({ open, onClose }: Props) {
   const nodes = useScene((s) => s.nodes)
   const levelId = useViewer((s) => s.selection.levelId)
 
-  const { svgString, hasContent, filename } = useMemo(() => {
+  const { svgString, hasContent, filename, oversized } = useMemo(() => {
     const planLevel = buildPlanLevel(nodes, levelId)
-    if (!planLevel) return { svgString: '', hasContent: false, filename: '' }
+    if (!planLevel)
+      return {
+        svgString: '',
+        hasContent: false,
+        filename: '',
+        oversized: false,
+      }
     const primitives = projectLevelToPlan(planLevel)
     const opts: SvgOptions = {
       paperSize: 'A3',
@@ -87,10 +93,17 @@ export function PlanViewModal({ open, onClose }: Props) {
     }
     const svg = buildPlanSvg(primitives, opts)
     const date = opts.date.replace(/-/g, '')
+    const bbox = computeBBox(primitives)
+    const scale = computeScale(bbox)
+    const drawWidthMm = (bbox.maxX - bbox.minX) * 1000
+    const drawHeightMm = (bbox.maxY - bbox.minY) * 1000
+    const oversized =
+      scale === 200 && (drawWidthMm > 380 * 200 || drawHeightMm > 257 * 200)
     return {
       svgString: svg,
       hasContent: primitives.length > 0,
       filename: `plan_${planLevel.name}_${date}.pdf`,
+      oversized,
     }
   }, [nodes, levelId])
 
@@ -155,6 +168,21 @@ export function PlanViewModal({ open, onClose }: Props) {
           </button>
         </div>
       </div>
+      {oversized && hasContent && (
+        <div
+          data-testid="plan-oversized-warning"
+          style={{
+            padding: 12,
+            background: '#fff3cd',
+            color: '#664d03',
+            borderBottom: '1px solid #ffecb5',
+            fontSize: 14,
+          }}
+        >
+          警告: 用紙サイズ(A3)に収まらない可能性があります。1:200
+          で強制出力します。
+        </div>
+      )}
       <div style={{ flex: 1, background: '#fafafa' }}>
         {hasContent ? (
           <PlanViewCanvas svgString={svgString} />
